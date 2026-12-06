@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OCHOATOURS TRAVELS | Agencia de viajes premium en Molina de Segura</title>
+  <meta name="description" content="OCHOATOURS TRAVELS - Agencia de viajes ejecutiva en Molina de Segura, Murcia. Especialistas en Perú, Italia, Francia y EE.UU. WhatsApp 624 65 97 67.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --navy: #0b1f33;
+      --navy-light: #14324f;
+      --gold: #c9a227;
+      --gold-light: #e0bf4a;
+      --red: #d32f2f;
+      --cream: #f7f4ee;
+      --white: #ffffff;
+      --gray: #6b7280;
+      --text: #1a2332;
+      --shadow: 0 10px 40px rgba(11,31,51,0.08);
+      --shadow-lg: 0 20px 60px rgba(11,31,51,0.15);
+    }
+    body { font-family: 'Inter', sans-serif; color: var(--text); line-height: 1.6; overflow-x: hidden; background: var(--white); }
+    html { scroll-behavior: smooth; }
+    h1, h2, h3, h4 { font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: -0.5px; }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed; top: 0; left: 0; right: 0;
+      padding: 15px 60px;
+      display: flex; justify-content: space-between; align-items: center;
+      z-index: 1000; transition: all 0.4s ease;
+      background: transparent;
+    }
+    header.scrolled {
+      background: rgba(11,31,51,0.97);
+      padding: 10px 60px;
+      box-shadow: 0 4px 30px rgba(0,0,0,0.15);
+      backdrop-filter: blur(10px);
+    }
+    
+    /* ESTILO DEL LOGO EN EL HEADER */
+    .logo { display: flex; align-items: center; text-decoration: none; }
+    .logo img { 
+      height: 60px; 
+      width: auto;
+      transition: height 0.4s ease;
+      background: white; 
+      padding: 4px 12px; 
+      border-radius: 4px; 
+    }
+    header.scrolled .logo img { height: 50px; }
+
+    nav { display: flex; gap: 36px; align-items: center; }
+    nav a {
+      color: white; text-decoration: none; font-size: 0.82rem;
+      letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500;
+      position: relative; transition: 0.3s;
+    }
+    nav a::after {
+      content: ''; position: absolute; bottom: -6px; left: 0;
+      width: 0; height: 1px; background: var(--gold); transition: width 0.3s;
+    }
+    nav a:hover::after { width: 100%; }
+    nav a:hover { color: var(--gold); }
+    .nav-cta {
+      background: var(--gold); color: var(--navy) !important;
+      padding: 10px 24px; border-radius: 2px;
+      font-weight: 600 !important;
+    }
+    .nav-cta::after { display: none; }
+    .nav-cta:hover { background: var(--gold-light); }
+    .menu-toggle { display: none; background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center;
+      overflow: hidden;
+    }
+    .hero-slide {
+      position: absolute; inset: 0;
+      background-size: cover; background-position: center;
+      opacity: 0; transition: opacity 1.5s ease;
+      transform: scale(1.05);
+    }
+    .hero-slide.active { opacity: 1; transform: scale(1); transition: opacity 1.5s ease, transform 8s ease; }
+    .hero-slide::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(105deg, rgba(11,31,51,0.92) 0%, rgba(11,31,51,0.7) 45%, rgba(11,31,51,0.3) 100%);
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 0 60px; max-width: 750px;
+      color: white;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--gold); font-size: 0.78rem;
+      letter-spacing: 4px; text-transform: uppercase;
+      margin-bottom: 28px; font-weight: 500;
+    }
+    .hero-tag::before { content: ''; width: 40px; height: 1px; background: var(--gold); }
+    .hero h1 {
+      font-size: 4.2rem; line-height: 1.08;
+      margin-bottom: 28px; font-weight: 700;
+    }
+    .hero h1 em { color: var(--gold); font-style: italic; }
+    .hero p {
+      font-size: 1.1rem; color: rgba(255,255,255,0.82);
+      margin-bottom: 40px; font-weight: 300; max-width: 520px;
+    }
+    .hero-btns { display: flex; gap: 18px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--gold); color: var(--navy);
+      padding: 16px 38px; border: none; border-radius: 2px;
+      font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+      transition: 0.3s; display: inline-flex; align-items: center; gap: 10px;
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(201,162,39,0.4); }
+    .btn-outline {
+      background: transparent; color: white;
+      padding: 16px 38px; border: 1px solid rgba(255,255,255,0.4); border-radius: 2px;
+      font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase;
+      font-weight: 500; cursor: pointer; text-decoration: none;
+      transition: 0.3s; font-family: 'Inter', sans-serif;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-dots {
+      position: absolute; bottom: 50px; right: 60px;
+      display: flex; gap: 14px; z-index: 3;
+    }
+    .hero-dot {
+      width: 45px; height: 2px; background: rgba(255,255,255,0.3);
+      cursor: pointer; transition: 0.4s;
+    }
+    .hero-dot.active { background: var(--gold); width: 70px; }
+
+    /* ===== STATS BAR ===== */
+    .stats-bar {
+      background: var(--navy);
+      padding: 50px 60px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 30px; text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .stat h3 {
+      font-size: 2.8rem; color: var(--gold);
+      font-weight: 700; margin-bottom: 6px;
+    }
+    .stat p {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.78rem; letter-spacing: 2px; text-transform: uppercase;
+    }
+
+    /* ===== SECTION BASE ===== */
+    .section { padding: 110px 60px; }
+    .section-head { text-align: center; max-width: 700px; margin: 0 auto 70px; }
+    .section-tag {
+      color: var(--gold); font-size: 0.78rem;
+      letter-spacing: 4px; text-transform: uppercase;
+      font-weight: 500; margin-bottom: 16px; display: block;
+    }
+    .section-head h2 {
+      font-size: 2.8rem; color: var(--navy);
+      margin-bottom: 18px; line-height: 1.15;
+    }
+    .section-head p { color: var(--gray); font-size: 1.02rem; font-weight: 300; }
+
+    /* ===== DESTINOS ===== */
+    .destinos { background: var(--cream); }
+    .destinos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px; max-width: 1300px; margin: 0 auto;
+    }
+    .destino-card {
+      position: relative; height: 460px;
+      border-radius: 4px; overflow: hidden;
+      cursor: pointer; transition: 0.5s;
+      box-shadow: var(--shadow);
+    }
+    .destino-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-6px); }
+    .destino-card img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 1s ease;
+    }
+    .destino-card:hover img { transform: scale(1.1); }
+    .destino-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(11,31,51,0.95) 0%, rgba(11,31,51,0.4) 45%, transparent 75%);
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 35px; color: white;
+    }
+    .destino-bandera { font-size: 1.4rem; margin-bottom: 10px; }
+    .destino-overlay h3 {
+      font-size: 1.7rem; margin-bottom: 6px; font-weight: 700;
+    }
+    .destino-overlay p {
+      font-size: 0.9rem; color: rgba(255,255,255,0.78);
+      margin-bottom: 18px; font-weight: 300;
+    }
+    .destino-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.2);
+    }
+    .destino-precio {
+      color: var(--gold); font-size: 0.82rem;
+      letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600;
+    }
+    .destino-precio strong { font-size: 1.4rem; display: block; letter-spacing: 0; text-transform: none; font-family: 'Playfair Display', serif; }
+    .destino-btn {
+      background: transparent; color: var(--gold);
+      border: 1px solid var(--gold); border-radius: 2px;
+      padding: 9px 20px; font-size: 0.75rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      cursor: pointer; transition: 0.3s; font-family: 'Inter', sans-serif;
+    }
+    .destino-btn:hover { background: var(--gold); color: var(--navy); }
+
+    /* ===== SERVICIOS ===== */
+    .servicios-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px; max-width: 1200px; margin: 0 auto;
+    }
+    .servicio {
+      text-align: center; padding: 40px 25px;
+      border: 1px solid #e8e8e8; border-radius: 4px;
+      transition: 0.4s; background: white;
+    }
+    .servicio:hover { border-color: var(--gold); box-shadow: var(--shadow); transform: translateY(-5px); }
+    .servicio-icon {
+      width: 70px; height: 70px; margin: 0 auto 22px;
+      border-radius: 50%; background: var(--cream);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem; color: var(--gold); transition: 0.4s;
+    }
+    .servicio:hover .servicio-icon { background: var(--gold); color: var(--navy); }
+    .servicio h4 { color: var(--navy); font-size: 1.2rem; margin-bottom: 12px; font-weight: 600; }
+    .servicio p { color: var(--gray); font-size: 0.9rem; font-weight: 300; }
+
+    /* ===== PROCESO ===== */
+    .proceso { background: var(--navy); color: white; }
+    .proceso .section-head h2 { color: white; }
+    .proceso .section-head p { color: rgba(255,255,255,0.7); }
+    .proceso-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 30px; max-width: 1200px; margin: 0 auto;
+    }
+    .paso { position: relative; padding: 20px; }
+    .paso-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem; color: var(--gold); opacity: 0.35;
+      line-height: 1; margin-bottom: 15px; font-weight: 800;
+    }
+    .paso h4 { font-size: 1.3rem; margin-bottom: 12px; color: white; }
+    .paso p { color: rgba(255,255,255,0.65); font-size: 0.92rem; font-weight: 300; }
+
+    /* ===== RESERVAS ===== */
+    .reservas { background: var(--cream); }
+    .reserva-wrapper { max-width: 850px; margin: 0 auto; background: white; padding: 55px; box-shadow: var(--shadow-lg); border-radius: 4px; border-top: 4px solid var(--gold); }
+    .reserva-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .reserva-form input, .reserva-form select, .reserva-form textarea {
+      padding: 14px 16px; border: 1px solid #dcdcdc; border-radius: 2px;
+      font-size: 0.95rem; font-family: 'Inter', sans-serif;
+      transition: 0.3s; background: #fafafa;
+    }
+    .reserva-form input:focus, .reserva-form select:focus, .reserva-form textarea:focus {
+      outline: none; border-color: var(--gold); background: white;
+    }
+    .reserva-form .full { grid-column: 1 / -1; }
+    .reserva-form button {
+      grid-column: 1 / -1; background: var(--navy); color: white;
+      padding: 16px; border: none; border-radius: 2px;
+      font-size: 0.85rem; letter-spacing: 2px; text-transform: uppercase;
+      cursor: pointer; font-weight: 600; transition: 0.3s;
+      font-family: 'Inter', sans-serif;
+    }
+    .reserva-form button:hover { background: var(--gold); color: var(--navy); }
+    .msg-exito {
+      grid-column: 1 / -1; background: #e8f5e9; color: #2e7d32;
+      padding: 14px; border-radius: 2px; text-align: center;
+      display: none; font-size: 0.9rem; border-left: 3px solid #2e7d32;
+    }
+
+    /* ===== TESTIMONIOS ===== */
+    .testimonios-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px; max-width: 1200px; margin: 0 auto;
+    }
+    .testimonio {
+      background: white; padding: 40px 35px;
+      border-radius: 4px; box-shadow: var(--shadow);
+      position: relative; border-top: 3px solid var(--gold);
+    }
+    .testimonio::before {
+      content: '\201C'; font-family: 'Playfair Display', serif;
+      font-size: 6rem; color: var(--gold); opacity: 0.2;
+      position: absolute; top: 0; left: 20px; line-height: 1;
+    }
+    .testimonio p { color: #444; margin-bottom: 25px; font-size: 0.98rem; font-style: italic; font-weight: 300; line-height: 1.8; }
+    .cliente { display: flex; align-items: center; gap: 15px; }
+    .avatar {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--navy); color: var(--gold);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.1rem;
+    }
+    .cliente strong { display: block; color: var(--navy); font-size: 0.95rem; font-weight: 600; }
+    .cliente small { color: var(--gray); font-size: 0.8rem; }
+    .estrellas { color: var(--gold); font-size: 0.85rem; margin-top: 4px; }
+
+    /* ===== MAPA ===== */
+    .ubicacion { background: var(--cream); }
+    #mapa { height: 450px; border-radius: 4px; max-width: 1200px; margin: 0 auto; box-shadow: var(--shadow); filter: grayscale(15%); }
+
+    /* ===== BLOG ===== */
+    .blog-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 30px; max-width: 1300px; margin: 0 auto;
+    }
+    .blog-card {
+      background: white; border-radius: 4px; overflow: hidden;
+      box-shadow: var(--shadow); transition: 0.4s;
+      display: flex; flex-direction: column;
+    }
+    .blog-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .blog-card img { width: 100%; height: 220px; object-fit: cover; }
+    .blog-card-body { padding: 30px; flex: 1; display: flex; flex-direction: column; }
+    .blog-card-body .fecha {
+      color: var(--gold); font-size: 0.72rem;
+      letter-spacing: 2px; text-transform: uppercase; font-weight: 600;
+      margin-bottom: 12px; display: block;
+    }
+    .blog-card-body h4 {
+      margin-bottom: 12px; color: var(--navy);
+      font-size: 1.25rem; line-height: 1.3;
+    }
+    .blog-card-body p { color: var(--gray); font-size: 0.9rem; margin-bottom: 20px; font-weight: 300; flex: 1; }
+    .blog-card-body a {
+      color: var(--navy); text-decoration: none;
+      font-weight: 600; font-size: 0.8rem;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      transition: 0.3s; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .blog-card-body a:hover { color: var(--gold); }
+
+    /* ===== CTA FINAL ===== */
+    .cta-final {
+      background: linear-gradient(105deg, rgba(11,31,51,0.95), rgba(20,50,79,0.9)),
+                  url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1600') center/cover;
+      padding: 100px 60px; text-align: center; color: white;
+    }
+    .cta-final h2 { font-size: 3rem; margin-bottom: 20px; color: white; }
+    .cta-final h2 em { color: var(--gold); font-style: italic; }
+    .cta-final p { color: rgba(255,255,255,0.8); font-size: 1.1rem; margin-bottom: 35px; max-width: 600px; margin-left: auto; margin-right: auto; font-weight: 300; }
+
+    /* ===== FOOTER ===== */
+    footer { background: var(--navy); color: white; padding: 70px 60px 25px; }
+    .footer-grid {
+      display: grid; grid-template-columns: 2fr 1fr 1.5fr 1fr;
+      gap: 50px; max-width: 1300px; margin: 0 auto 50px;
+    }
+    .footer-brand h4 {
+      font-family: 'Playfair Display', serif; font-size: 1.4rem;
+      color: white; margin-bottom: 18px;
+    }
+    .footer-brand h4 span { color: var(--gold); }
+    .footer-brand p { color: rgba(255,255,255,0.6); font-size: 0.88rem; font-weight: 300; line-height: 1.7; }
+    .footer-grid h5 {
+      color: var(--gold); font-size: 0.78rem;
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-bottom: 20px; font-weight: 600; font-family: 'Inter', sans-serif;
+    }
+    .footer-grid a, .footer-grid p {
+      color: rgba(255,255,255,0.65); font-size: 0.88rem;
+      text-decoration: none; display: block; margin-bottom: 10px;
+      transition: 0.3s; font-weight: 300;
+    }
+    .footer-grid a:hover { color: var(--gold); }
+    
+    .footer-logo-img {
+      height: 50px; 
+      background: white; 
+      padding: 3px 10px; 
+      border-radius: 4px;
+      margin-bottom: 15px;
+    }
+
+    .footer-redes { display: flex; gap: 14px; margin-top: 8px; }
+    .footer-redes a {
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; margin: 0; transition: 0.3s;
+    }
+    .footer-redes a:hover { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+    .copyright {
+      text-align: center; border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 25px; font-size: 0.8rem; color: rgba(255,255,255,0.45);
+      max-width: 1300px; margin: 0 auto;
+    }
+
+    /* ===== BOTONES FLOTANTES ===== */
+    .floating-btns {
+      position: fixed; bottom: 30px; right: 30px;
+      display: flex; flex-direction: column; gap: 15px;
+      z-index: 999;
+    }
+    .float-btn {
+      width: 60px; height: 60px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem; color: white; text-decoration: none;
+      transition: 0.3s; box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+    }
+    .float-btn:hover { transform: scale(1.1); }
+    .btn-wa { background: #25d366; box-shadow: 0 8px 30px rgba(37,211,102,0.45); }
+    .btn-ig { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); box-shadow: 0 8px 30px rgba(220,39,67,0.45); }
+
+    /* ===== SUBIR ===== */
+    .subir {
+      position: fixed; bottom: 30px; left: 30px;
+      background: var(--navy); color: var(--gold);
+      width: 46px; height: 46px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+      cursor: pointer; z-index: 999; border: 1px solid var(--gold);
+      font-size: 0.95rem; transition: 0.3s;
+    }
+    .subir:hover { background: var(--gold); color: var(--navy); }
+
+    /* ===== ANIMACIONES ===== */
+    .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      header { padding: 15px 30px; }
+      header.scrolled { padding: 10px 30px; }
+      .section { padding: 80px 30px; }
+      .hero-content { padding: 0 30px; }
+      .hero h1 { font-size: 3rem; }
+      .stats-bar { padding: 40px 30px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 35px; }
+      footer { padding: 60px 30px 25px; }
+    }
+    @media (max-width: 768px) {
+      header { padding: 14px 20px; }
+      header.scrolled { padding: 10px 20px; }
+      .logo img { height: 45px; }
+      header.scrolled .logo img { height: 40px; }
+      nav {
+        display: none; flex-direction: column;
+        position: absolute; top: 100%; left: 0; right: 0;
+        background: rgba(11,31,51,0.98); padding: 25px 20px;
+        gap: 18px; text-align: center;
+      }
+      nav.open { display: flex; }
+      .menu-toggle { display: block; }
+      .hero h1 { font-size: 2.2rem; }
+      .hero p { font-size: 0.98rem; }
+      .hero-dots { right: 20px; bottom: 30px; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .stat h3 { font-size: 2.2rem; }
+      .section { padding: 60px 20px; }
+      .section-head h2 { font-size: 2rem; }
+      .reserva-wrapper { padding: 35px 25px; }
+      .reserva-form { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .cta-final h2 { font-size: 2rem; }
+      .cta-final { padding: 70px 20px; }
+      .float-btn { width: 55px; height: 55px; font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header id="header">
+    <a href="#" class="logo">
+      <img src="logo.png" alt="OCHOATOURS TRAVELS Logo">
+    </a>
+    <button class="menu-toggle" onclick="document.querySelector('nav').classList.toggle('open')">
+      <i class="fas fa-bars"></i>
+    </button>
+    <nav>
+      <a href="#destinos">Destinos</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#proceso">Proceso</a>
+      <a href="#reservas">Reservas</a>
+      <a href="#blog">Blog</a>
+      <a href="#contacto" class="nav-cta">Contactar</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-slide active" style="background-image:url('https://images.unsplash.com/photo-1526392060635-9d6019884377?w=1600')"></div>
+    <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=1600')"></div>
+    <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=1600')"></div>
+    <div class="hero-slide" style="background-image:url('https://images.unsplash.com/photo-1485738422979-f5c462d49f74?w=1600')"></div>
+
+    <div class="hero-content">
+      <span class="hero-tag">Agencia de viajes premium · Molina de Segura</span>
+      <h1>Viajes que <em>trascienden</em> lo ordinario</h1>
+      <p>Diseñamos experiencias únicas a Perú, Italia, Francia y Estados Unidos. Atención personalizada, exclusividad y detalle en cada itinerario.</p>
+      <div class="hero-btns">
+        <a href="#destinos" class="btn-primary"><i class="fas fa-compass"></i> Explorar destinos</a>
+        <a href="#contacto" class="btn-outline">Solicitar información</a>
+      </div>
+    </div>
+
+    <div class="hero-dots">
+      <div class="hero-dot active" onclick="irHero(0)"></div>
+      <div class="hero-dot" onclick="irHero(1)"></div>
+      <div class="hero-dot" onclick="irHero(2)"></div>
+      <div class="hero-dot" onclick="irHero(3)"></div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="stats-bar">
+    <div class="stat"><h3>15+</h3><p>Años de experiencia</p></div>
+    <div class="stat"><h3>5.000+</h3><p>Viajeros felices</p></div>
+    <div class="stat"><h3>50+</h3><p>Destinos worldwide</p></div>
+    <div class="stat"><h3>24/7</h3><p>Atención personalizada</p></div>
+  </section>
+
+  <!-- DESTINOS -->
+  <section class="section destinos" id="destinos">
+    <div class="section-head fade-in">
+      <span class="section-tag">Colección exclusiva</span>
+      <h2>Destinos que inspiran</h2>
+      <p>Seleccionados por nuestros expertos para ofrecerte lo mejor de cada rincón del mundo.</p>
+    </div>
+    <div class="destinos-grid">
+      <div class="destino-card fade-in">
+        <img src="https://images.unsplash.com/photo-1526392060635-9d6019884377?w=800" alt="Perú">
+        <div class="destino-overlay">
+          <div class="destino-bandera">🇵🇪</div>
+          <h3>Perú</h3>
+          <p>Machu Picchu, Cusco y la magia andina</p>
+          <div class="destino-footer">
+            <div class="destino-precio">Desde <strong>1.500 €</strong></div>
+            <button class="destino-btn" onclick="reservar('Perú')">Reservar</button>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card fade-in">
+        <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800" alt="Roma">
+        <div class="destino-overlay">
+          <div class="destino-bandera">🇮🇹</div>
+          <h3>Roma</h3>
+          <p>Historia, arte y la dolce vita italiana</p>
+          <div class="destino-footer">
+            <div class="destino-precio">Desde <strong>820 €</strong></div>
+            <button class="destino-btn" onclick="reservar('Roma')">Reservar</button>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card fade-in">
+        <img src="https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800" alt="París">
+        <div class="destino-overlay">
+          <div class="destino-bandera">🇫🇷</div>
+          <h3>París</h3>
+          <p>Arte, gastronomía y romance eterno</p>
+          <div class="destino-footer">
+            <div class="destino-precio">Desde <strong>899 €</strong></div>
+            <button class="destino-btn" onclick="reservar('París')">Reservar</button>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card fade-in">
+        <img src="https://images.unsplash.com/photo-1485738422979-f5c462d49f74?w=800" alt="Nueva York">
+        <div class="destino-overlay">
+          <div class="destino-bandera">🇺🇸</div>
+          <h3>Nueva York</h3>
+          <p>La ciudad que nunca duerme</p>
+          <div class="destino-footer">
+            <div class="destino-precio">Desde <strong>1.350 €</strong></div>
+            <button class="destino-btn" onclick="reservar('Nueva York')">Reservar</button>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card fade-in">
+        <img src="https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=800" alt="Venecia">
+        <div class="destino-overlay">
+          <div class="destino-bandera">🇮🇹</div>
+          <h3>Venecia</h3>
+          <p>Canales únicos y ciudad mágica</p>
+          <div class="destino-footer">
+            <div class="destino-precio">Desde <strong>750 €</strong></div>
+            <button class="destino-btn" onclick="reservar('Venecia')">Reservar</button>
+          </div>
+        </div>
+      </div>
+      <div class="destino-card fade-in">
+        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800" alt="Lima">
+        <div class="destino-overlay">
+          <div class="destino-bandera">🇵🇪</div>
+          <h3>Lima</h3>
+          <p>Gastronomía, costa y cultura milenaria</p>
+          <div class="destino-footer">
+            <div class="destino-precio">Desde <strong>1.100 €</strong></div>
+            <button class="destino-btn" onclick="reservar('Lima')">Reservar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS -->
+  <section class="section" id="servicios">
+    <div class="section-head fade-in">
+      <span class="section-tag">Nuestro valor</span>
+      <h2>Excelencia en cada detalle</h2>
+      <p>Más que una agencia: un socio de confianza para tus viajes más importantes.</p>
+    </div>
+    <div class="servicios-grid">
+      <div class="servicio fade-in">
+        <div class="servicio-icon"><i class="fas fa-concierge-bell"></i></div>
+        <h4>Asesoría personalizada</h4>
+        <p>Un experto dedicado diseña cada itinerario según tus preferencias.</p>
+      </div>
+      <div class="servicio fade-in">
+        <div class="servicio-icon"><i class="fas fa-globe-americas"></i></div>
+        <h4>Destinos exclusivos</h4>
+        <p>Acceso a experiencias únicas y alojamientos seleccionados.</p>
+      </div>
+      <div class="servicio fade-in">
+        <div class="servicio-icon"><i class="fas fa-shield-alt"></i></div>
+        <h4>Garantía total</h4>
+        <p>Seguro incluido y respaldo en cada etapa de tu viaje.</p>
+      </div>
+      <div class="servicio fade-in">
+        <div class="servicio-icon"><i class="fas fa-headset"></i></div>
+        <h4>Soporte 24/7</h4>
+        <p>Asistencia continua antes, durante y después del viaje.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESO -->
+  <section class="section proceso" id="proceso">
+    <div class="section-head fade-in">
+      <span class="section-tag">Cómo trabajamos</span>
+      <h2>Tu viaje perfecto en 4 pasos</h2>
+      <p>Un proceso cuidado al detalle para que solo tengas que disfrutar.</p>
+    </div>
+    <div class="proceso-grid">
+      <div class="paso fade-in">
+        <div class="paso-num">01</div>
+        <h4>Consulta</h4>
+        <p>Escuchamos tus ideas, presupuesto y fechas para entender tu viaje ideal.</p>
+      </div>
+      <div class="paso fade-in">
+        <div class="paso-num">02</div>
+        <h4>Diseño</h4>
+        <p>Creamos un itinerario personalizado con las mejores opciones.</p>
+      </div>
+      <div class="paso fade-in">
+        <div class="paso-num">03</div>
+        <h4>Confirmación</h4>
+        <p>Reservamos vuelos, hoteles y actividades con garantías totales.</p>
+      </div>
+      <div class="paso fade-in">
+        <div class="paso-num">04</div>
+        <h4>Disfruta</h4>
+        <p>Nos ocupamos de todo para que solo te preocupes de vivirlo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVAS -->
+  <section class="section reservas" id="reservas">
+    <div class="section-head fade-in">
+      <span class="section-tag">Reserva tu experiencia</span>
+      <h2>Comienza tu viaje hoy</h2>
+      <p>Rellena el formulario y un asesor te contactará en menos de 24 horas.</p>
+    </div>
+    <div class="reserva-wrapper fade-in">
+      <form class="reserva-form" onsubmit="enviarReserva(event)">
+        <input type="text" id="nombre" placeholder="Nombre completo" required>
+        <input type="email" id="email" placeholder="Correo electrónico" required>
+        <input type="tel" id="telefono" placeholder="Teléfono de contacto" required>
+        <input type="date" id="fecha" required>
+        <select id="destino" required>
+          <option value="">Selecciona destino</option>
+          <option>Perú</option><option>Lima</option><option>Roma</option>
+          <option>Venecia</option><option>París</option><option>Nueva York</option>
+        </select>
+        <select id="personas" required>
+          <option value="">Número de viajeros</option>
+          <option>1 persona</option><option>2 personas</option>
+          <option>3 personas</option><option>4 personas</option><option>+4 personas</option>
+        </select>
+        <textarea id="comentarios" class="full" rows="3" placeholder="Cuéntanos más sobre tu viaje ideal (opcional)"></textarea>
+        <button type="submit"><i class="fas fa-paper-plane"></i> Solicitar reserva</button>
+        <div class="msg-exito" id="msgExito">✓ Solicitud enviada. Un asesor te contactará en breve.</div>
+      </form>
+    </div>
+  </section>
+
+  <!-- TESTIMONIOS -->
+  <section class="section" id="testimonios">
+    <div class="section-head fade-in">
+      <span class="section-tag">Testimonios</span>
+      <h2>Viajeros satisfechos</h2>
+      <p>La mejor carta de presentación son quienes ya han viajado con nosotros.</p>
+    </div>
+    <div class="testimonios-grid">
+      <div class="testimonio fade-in">
+        <p>Viaje a Perú impecable. Cada detalle desde Machu Picchu hasta Cusco estuvo cuidado al máximo. Sin duda, repetiremos.</p>
+        <div class="cliente">
+          <div class="avatar">MR</div>
+          <div>
+            <strong>María Rodríguez</strong>
+            <small>Viaje a Perú · 2025</small>
+            <div class="estrellas">★★★★★</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonio fade-in">
+        <p>La atención recibida superó expectativas. Nuestro viaje a Roma fue perfecto, sin preocupaciones. Profesionales de 10.</p>
+        <div class="cliente">
+          <div class="avatar">JL</div>
+          <div>
+            <strong>Javier López</strong>
+            <small>Viaje a Roma · 2025</small>
+            <div class="estrellas">★★★★★</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonio fade-in">
+        <p>Nueva York fue un sueño hecho realidad. OCHOATOURS se ocupó de todo, hasta los traslados. Excelencia total.</p>
+        <div class="cliente">
+          <div class="avatar">AC</div>
+          <div>
+            <strong>Ana Castillo</strong>
+            <small>Viaje a Nueva York · 2026</small>
+            <div class="estrellas">★★★★★</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- UBICACIÓN -->
+  <section class="section ubicacion" id="ubicacion">
+    <div class="section-head fade-in">
+      <span class="section-tag">Visítanos</span>
+      <h2>Nuestra oficina</h2>
+      <p>Calle Gran Vía 65 · 30500 Molina de Segura · Murcia</p>
+    </div>
+    <div id="mapa"></div>
+  </section>
+
+  <!-- BLOG -->
+  <section class="section" id="blog" style="background:var(--cream);">
+    <div class="section-head fade-in">
+      <span class="section-tag">Inspiración</span>
+      <h2>Diario de viajes</h2>
+      <p>Guías, consejos y curiosidades de nuestros destinos favoritos.</p>
+    </div>
+    <div class="blog-grid">
+      <article class="blog-card fade-in">
+        <img src="https://images.unsplash.com/photo-1526392060635-9d6019884377?w=800" alt="Perú">
+        <div class="blog-card-body">
+          <span class="fecha">12 Marzo 2026</span>
+          <h4>Perú en 10 días: itinerario completo</h4>
+          <p>Machu Picchu, Cusco, Valle Sagrado y Lima en una ruta perfecta.</p>
+          <a href="#">Leer artículo <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </article>
+      <article class="blog-card fade-in">
+        <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800" alt="Roma">
+        <div class="blog-card-body">
+          <span class="fecha">5 Marzo 2026</span>
+          <h4>Roma en 3 días: lo imprescindible</h4>
+          <p>Coliseo, Vaticano y la mejor gastronomía italiana en una escapada perfecta.</p>
+          <a href="#">Leer artículo <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </article>
+      <article class="blog-card fade-in">
+        <img src="https://images.unsplash.com/photo-1485738422979-f5c462d49f74?w=800" alt="Nueva York">
+        <div class="blog-card-body">
+          <span class="fecha">28 Febrero 2026</span>
+          <h4>Nueva York en 7 días</h4>
+          <p>Itinerario completo para descubrir la Gran Manzana como un local.</p>
+          <a href="#">Leer artículo <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="cta-final" id="contacto">
+    <h2>Tu próximo viaje <em>comienza aquí</em></h2>
+    <p>Hablemos de tus planes. Diseñamos contigo la experiencia que mereces.</p>
+    <a href="https://wa.me/34624659767?text=Hola%20OCHOATOURS%20TRAVELS,%20quiero%20informaci%C3%B3n%20sobre%20un%20viaje" 
+       target="_blank" class="btn-primary">
+      <i class="fab fa-whatsapp"></i> Contactar por WhatsApp
+    </a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img src="logo.png" alt="OCHOATOURS TRAVELS Logo" class="footer-logo-img">
+        <p>Agencia de viajes premium en Molina de Segura. Especialistas en Perú, Italia, Francia y Estados Unidos. Creamos experiencias que permanecen en la memoria.</p>
+      </div>
+      <div>
+        <h5>Navegación</h5>
+        <a href="#destinos">Destinos</a>
+        <a href="#servicios">Servicios</a>
+        <a href="#proceso">Proceso</a>
+        <a href="#reservas">Reservas</a>
+        <a href="#blog">Blog</a>
+      </div>
+      <div>
+        <h5>Contacto</h5>
+        <p><i class="fab fa-whatsapp"></i> &nbsp;624 65 97 67</p>
+        <p><i class="fas fa-envelope"></i> &nbsp;ochoatourseuropa@gmail.com</p>
+        <p><i class="fas fa-map-marker-alt"></i> &nbsp;Calle Gran Vía 65<br>&nbsp;&nbsp;&nbsp;&nbsp;30500 Molina de Segura, Murcia</p>
+      </div>
+      <div>
+        <h5>Síguenos</h5>
+        <div class="footer-redes">
+          <a href="https://www.tiktok.com/@ochoatoursinternacional" target="_blank" title="TikTok"><i class="fab fa-tiktok"></i></a>
+          <a href="https://www.instagram.com/ochoatoursinternacional" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="copyright">
+      © 2026 OCHOATOURS TRAVELS · Todos los derechos reservados · Molina de Segura, Murcia
+    </div>
+  </footer>
+
+  <!-- BOTONES FLOTANTES -->
+  <div class="floating-btns">
+    <a href="https://www.instagram.com/ochoatoursinternacional" 
+       class="float-btn btn-ig" target="_blank" title="Síguenos en Instagram">
+      <i class="fab fa-instagram"></i>
+    </a>
+    <a href="https://wa.me/34624659767?text=Hola%20OCHOATOURS%20TRAVELS,%20quiero%20informaci%C3%B3n%20sobre%20un%20viaje" 
+       class="float-btn btn-wa" target="_blank" title="WhatsApp 624 65 97 67">
+      <i class="fab fa-whatsapp"></i>
+    </a>
+  </div>
+
+  <!-- SUBIR -->
+  <button class="subir" id="btnSubir" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // ===== HEADER SCROLL =====
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 80);
+    });
+
+    // ===== HERO CARRUSEL =====
+    let heroActual = 0;
+    const heroSlides = document.querySelectorAll('.hero-slide');
+    const heroDots = document.querySelectorAll('.hero-dot');
+    function irHero(n) {
+      heroSlides[heroActual].classList.remove('active');
+      heroDots[heroActual].classList.remove('active');
+      heroActual = n;
+      heroSlides[heroActual].classList.add('active');
+      heroDots[heroActual].classList.add('active');
+    }
+    setInterval(() => irHero((heroActual + 1) % heroSlides.length), 5500);
+
+    // ===== MAPA =====
+    const mapa = L.map('mapa').setView([38.0575, -1.2094], 16);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap'
+    }).addTo(mapa);
+    L.marker([38.0575, -1.2094]).addTo(mapa)
+      .bindPopup('<b>OCHOATOURS TRAVELS</b><br>Calle Gran Vía 65<br>30500 Molina de Segura, Murcia<br><a href="https://wa.me/34624659767" target="_blank">WhatsApp: 624 65 97 67</a>')
+      .openPopup();
+
+    // ===== RESERVAR =====
+    function reservar(destino) {
+      document.getElementById('destino').value = destino;
+      document.getElementById('reservas').scrollIntoView({behavior:'smooth'});
+    }
+    function enviarReserva(e) {
+      e.preventDefault();
+      const msg = document.getElementById('msgExito');
+      msg.style.display = 'block';
+      e.target.reset();
+      setTimeout(() => msg.style.display = 'none', 5000);
+    }
+
+    // ===== SUBIR =====
+    const btnSubir = document.getElementById('btnSubir');
+    window.addEventListener('scroll', () => {
+      btnSubir.style.display = window.scrollY > 500 ? 'flex' : 'none';
+    });
+
+    // ===== MENÚ MÓVIL =====
+    document.querySelectorAll('nav a').forEach(a => 
+      a.addEventListener('click', () => document.querySelector('nav').classList.remove('open'))
+    );
+
+    // ===== ANIMACIONES FADE-IN =====
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
